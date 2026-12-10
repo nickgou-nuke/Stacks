@@ -161,3 +161,46 @@ The pinned Mathlib API uses `FreeAbelianGroup` and its namespace for free abelia
 - [Pinned Mathlib FreeAbelianGroup construction](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/FreeAbelianGroup/Basic.lean)
 
 Direct single-file Lean checks passed for the adapted `StacksCore/Algebra/FreeAbelianGroup/Finsupp.lean` and `StacksFrontier/Algebra/Category/Grp/TotalComplex.lean`. Related direct checks also passed for `StacksCore/Algebra/Homology/HomotopyCategory/DegreewiseSplit.lean`, `ShiftSequence.lean`, and `StacksCore/CategoryTheory/Abelian/DeltaFunctor/Effaceable.lean`. These checks used already-present import artifacts and did not ask Lake to build dependencies.
+
+## Degree-zero single-complex carrier normalization
+
+The pinned API provides
+[`ChainComplex.single₀_obj_zero`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/Single.lean#L200-L207),
+which identifies the degree-zero object of a single-object complex with its carrier. The same file scopes
+`backward.isDefEq.respectTransparency` around `toSingle₀Equiv` and related lemmas
+([source](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/Single.lean#L225-L244)).
+Mathlib's
+[`pOpcycles_singleObjOpcyclesSelfIso_inv`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/SingleHomology.lean#L125-L132)
+is the canonical projection identity for this case.
+
+In the Stacks candidate's `resolutionOfExact` proof, directly rewriting
+`single₀_obj_zero` inside the composite involving `pOpcycles` creates a dependent rewrite motive
+that is not type-correct. Rewriting the composition first also leaves the source of the single
+complex's `pOpcycles` hidden behind its degree-zero carrier. The verified adaptation is to eliminate
+the carrier equality at that proof boundary:
+
+```lean
+set_option backward.isDefEq.respectTransparency false in
+private noncomputable def resolutionOfExact ... := by
+  ...
+  rw [ChainComplex.toSingle₀Equiv_symm_apply_f_zero]
+  cases ChainComplex.single₀_obj_zero (K.opcycles 0)
+  rw [...]
+```
+
+The option is scoped to the private definition. In the exact owner check, dependent equality
+elimination and this local transparency scope were both required: omitting the option left the
+following composition rewrite unable to see the degree-zero carrier equality. This is an elaboration
+adaptation around the existing Mathlib declarations, not a Mathlib API rename.
+
+### Focused validation
+
+The modified candidate owner passed this direct check against the pinned dependencies and existing
+import artifacts:
+
+```bash
+lake env lean StacksFrontier/CategoryTheory/Sites/Cohomology/Cech/IntegralComplexFlatness.lean
+```
+
+`git diff --check -- StacksFrontier/CategoryTheory/Sites/Cohomology/Cech/IntegralComplexFlatness.lean`
+also passed. No dependency closure or package-wide build was run for this check.
