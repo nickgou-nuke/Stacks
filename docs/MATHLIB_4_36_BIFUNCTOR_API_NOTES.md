@@ -215,3 +215,30 @@ lake env lean StacksFrontier/CategoryTheory/Sites/Cohomology/Cech/IntegralComple
 
 `git diff --check -- StacksFrontier/CategoryTheory/Sites/Cohomology/Cech/IntegralComplexFlatness.lean`
 also passed. No dependency closure or package-wide build was run for this check.
+
+## Injective-resolution descent component
+
+Mathlib 4.36 provides
+[`InjectiveResolution.desc_commutes_zero`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Abelian/Injective/Resolution.lean#L103-L114),
+whose component equation is
+`J.ι.f 0 ≫ (InjectiveResolution.desc f I J).f 0 = f ≫ I.ι.f 0`.
+In the candidate's `StacksFrontier.Homology.DerivedIndexing.Basic`, the
+`InjectiveResolution.Hom` field states the same square with the right side written as the
+degree-zero component of `CochainComplex.single₀.map f`. The previous `by simp` proof no
+longer closed this field under the pinned environment. Reuse the canonical theorem and normalize
+that component with its simp lemma:
+
+```lean
+ι_f_zero_comp_hom_f_zero := by
+  simpa using InjectiveResolution.desc_commutes_zero f _ _
+```
+
+This keeps the existing morphism and hypotheses unchanged; it makes the descent compatibility
+explicit at the field boundary.
+
+### Focused validation
+
+The modified `DerivedIndexing/Basic.lean` passed both a direct file check and its focused Lake
+target build. The downstream `SectionsEpi.lean` also passed a direct file check and focused target
+build. The direct checks used existing import artifacts; the Lake builds compiled only their named
+owner targets.
