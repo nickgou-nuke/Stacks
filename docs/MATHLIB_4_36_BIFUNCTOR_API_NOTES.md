@@ -171,7 +171,21 @@ Six additional candidate owners containing the free-abelian-group migration pass
 - `StacksFrontier/EgaSgaIndex/SGA4/ExposeI.lean`
 - `StacksFrontier/Topology/Sheaves/Cohomology/Cech/ChainHomotopy.lean`
 
-Along with the checks listed above and the separately documented `IntegralComplexFlatness.lean` check, the candidate now has 40 distinct successful direct `lake env lean FILE.lean` checks. Each used existing import artifacts; they do not establish that Lake can build missing dependencies or that the full Stacks package compiles.
+Along with the checks listed above and the separately documented `IntegralComplexFlatness.lean` check, the candidate now has 44 distinct successful direct `lake env lean FILE.lean` checks. Each used existing import artifacts; they do not establish that Lake can build missing dependencies or that the full Stacks package compiles.
+
+## Additional focused owner checks
+
+Four additional direct file checks passed with the candidate's existing import artifacts:
+
+- `StacksFrontier/AlgebraicGeometry/Adequate/HigherExtsBase/AdequateCategory.lean`
+- `StacksFrontier/AlgebraicGeometry/Adequate/HigherExtsBase/Biproducts.lean`
+- `StacksFrontier/AlgebraicGeometry/Adequate/HigherExtsBase/Coreflection.lean`
+- `StacksFrontier/AlgebraicGeometry/Adequate/AdequateModules/Regular/Ideal.lean`
+
+Their four named Lake targets also passed individually. Together with the nine focused target successes listed earlier, this gives 13 named owner-target successes. These checks do not cover the full package or establish a complete API-error count.
+
+The in-progress `AffineSectionsAcyclicUnconditional.lean` port changes the old `FreeAddCommGroup` carrier to Mathlib 4.36's `FreeAbelianGroup` API, consistent with the pinned [Mathlib construction source](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/FreeAbelianGroup/Basic.lean). That target is still unverified: its direct dependency `AdequatorVanishing.olean` is absent, and no broad dependency build was run. The API edit is recorded as a candidate migration, not as a successful target check.
+
 
 ## Degree-zero single-complex carrier normalization
 
