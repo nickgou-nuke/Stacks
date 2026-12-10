@@ -91,3 +91,47 @@ lake build StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.Bifuncto
 The LeftFactor target was freshly compiled after the recorded edits in this work session. The RightFactor target also returned success in the focused check; it was satisfied from the existing Lake cache in the latest check, with an earlier focused compiler run recorded for that owner. These results cover these two owner modules only. They do not establish that all Stacks files compile at Mathlib 4.36.0.
 
 The candidate worktree used for these checks has local, uncommitted migration edits and is not the source branch of this documentation PR. The current public fork's `mathlib-v4.36.0` branch has a separate metadata inconsistency: its `lean-toolchain` selects 4.36.0 while its README describes 4.35.0. This note uses the toolchain and dependency manifest as the version evidence; that README discrepancy should be corrected separately.
+
+
+## Function-form coproduct instances and cokernel comparison
+
+A separate adequate-functor owner exposed two more pinned-4.36 API details.
+
+### `HasCoproducts` is function-form
+
+For the functor category of abelian groups, `HasCoproducts.{u} C` is supplied as a function assigning a colimit instance to each index type. Build it directly:
+
+```lean
+have : HasCoproducts.{w} (Dᵒᵖ ⥤ Ab.{w}) :=
+  fun _ => functorCategoryHasColimitsOfShape
+```
+
+The previous structure-literal form `⟨fun _ => functorCategoryHasColimitsOfShape⟩` fails because the expected type is a function, not an inductive structure with one constructor. The same form is used in the sibling Stacks owner `CokernelToExtension`.
+
+### `cokernelEpiComp` takes the epi first
+
+Pinned Mathlib defines:
+
+```lean
+cokernelEpiComp (f : X ⟶ Y) (g : Y ⟶ Z) [Epi f] [HasCokernel g]
+```
+
+- [Pinned Mathlib Kernels.lean](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/Shapes/Kernels.lean#L980-L985)
+
+When `cover' : P ⟶ F` is the epimorphic cover and `φ : F ⟶ M` is the target map, use:
+
+```lean
+cokernelEpiComp cover' φ
+```
+
+This gives the comparison from `cokernel (cover' ≫ φ)` to `cokernel φ`. Reversing the arguments asks Lean for `Epi φ`, which is not the hypothesis and is mathematically the wrong map to require.
+
+### Focused validation
+
+After these two changes, the local candidate's exact owner target compiled:
+
+```bash
+lake build StacksFrontier.AlgebraicGeometry.Adequate.AdequateFunctors.DomainCokernelToExtension
+```
+
+This is owner-level evidence only. It does not certify the stable consumer or the complete Stacks corpus.
