@@ -1,0 +1,93 @@
+# Mathlib 4.36 API notes for the Stacks port
+
+This note records focused compatibility findings from the local Stacks candidate on Lean 4.36.0 and Mathlib commit `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. It is a migration note for two bifunctor mapping-cone owners, not a report that the Stacks port or every API error is complete.
+
+## Baseline and source
+
+The generated API discussed here comes from Mathlib's `Functor.map₂HomologicalComplex` definition. In the pinned source, the functor's object map is defined using `HomologicalComplex.mapBifunctorMap (𝟙 K₁) g`:
+
+- [Pinned Mathlib Bifunctor.lean](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/Bifunctor.lean#L300-L315)
+- [Mathlib 4.36 Bifunctor API documentation](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Algebra/Homology/Bifunctor.html)
+
+The `@[simps]` declaration generates the theorem:
+
+```lean
+Functor.map₂HomologicalComplex_obj_map
+```
+
+Its relevant shape is:
+
+```lean
+((F.map₂HomologicalComplex c₁ c₂ c).obj K₁).map g =
+  HomologicalComplex.mapBifunctorMap (𝟙 K₁) g F c
+```
+
+The generated theorem was checked with Lean under the pinned package environment. It is useful when a proof alternates between the functor view and the explicit `mapBifunctorMap` view.
+
+## Normalizing a mapped morphism
+
+Given a local abbreviation
+
+```lean
+let Ψ := (F.map₂HomologicalComplex c c c).obj G
+```
+
+rewrite `Ψ.map g` to the explicit Mathlib implementation when an adjacent lemma expects `mapBifunctorMap`:
+
+```lean
+rw [Functor.map₂HomologicalComplex_obj_map F c c c G g]
+```
+
+For example, the cochain map induced by `mappingCone.inr φ` can be converted before applying a cochain-level `ofHom` identity. This made the corresponding `hinr`, `hRF`, and `hRS` steps in the local `LeftFactorTriangulated` candidate explicit.
+
+The reverse rewrite is useful when the goal is to apply functor laws such as `Functor.map_id` or `Functor.map_comp`:
+
+```lean
+rw [← Functor.map₂HomologicalComplex_obj_map F c c c G (𝟙 X),
+  Functor.map_id]
+```
+
+This converts `mapBifunctorMap (𝟙 G) (𝟙 X)` into `Ψ.map (𝟙 X)`, exposing the identity law. For composite maps, normalize the `mapBifunctorMap` expression back to `Ψ.map` before using `Functor.map_comp`.
+
+These rewrites are API normalization steps; they do not prove the mapping-cone identities themselves. The cone relations, component types, and shift compatibility still need their own proofs.
+
+## Carrier and transparency behavior
+
+In the two mapping-cone declarations, the component types also appear as either
+
+```lean
+((F.map₂HomologicalComplex c c c).obj G).obj X
+```
+
+or the equivalent totalized bifunctor object `G.mapBifunctor X F c`. Keep the direction of each generated object theorem explicit where Lean does not unfold the two views at the needed transparency.
+
+The focused `LeftFactorTriangulated` target compiled after the candidate used the generated map theorem at the map conversions and scoped the following settings to the two declarations whose elaboration needed the additional definitional-equality transparency:
+
+```lean
+set_option backward.defeqAttrib.useBackward true in
+set_option backward.isDefEq.respectTransparency false in
+```
+
+These settings are scoped; they are not a substitute for proving the component equalities. Avoid broad global transparency changes.
+
+## Flipped right-factor map
+
+The corresponding right-factor proof uses the flipped bifunctor construction. Its second triangle square needs the generic `Functor.flip_obj_map` equation to expose the map of the flipped functor before applying the mapping-cone component identity.
+
+- [Pinned Mathlib Currying source](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Functor/Currying.lean)
+- [Functor Currying API documentation](https://leanprover-community.github.io/mathlib4_docs/Mathlib/CategoryTheory/Functor/Currying.html)
+
+Use the equation locally at the expression being normalized; do not unfold the complete flipped bifunctor.
+
+## Focused validation evidence
+
+In the local candidate worktree, the following owner targets compiled against the pinned dependencies:
+
+```bash
+lake build StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.BifunctorReductionMachinery.LeftFactorTriangulated
+lake build StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.BifunctorReductionMachinery.RightFactorTriangulated
+```
+
+The LeftFactor target was freshly compiled after the recorded edits in this work session. The RightFactor target also returned success in the focused check; it was satisfied from the existing Lake cache in the latest check, with an earlier focused compiler run recorded for that owner. These results cover these two owner modules only. They do not establish that all Stacks files compile at Mathlib 4.36.0.
+
+The candidate worktree used for these checks has local, uncommitted migration edits and is not the source branch of this documentation PR. The current public fork's `mathlib-v4.36.0` branch has a separate metadata inconsistency: its `lean-toolchain` selects 4.36.0 while its README describes 4.35.0. This note uses the toolchain and dependency manifest as the version evidence; that README discrepancy should be corrected separately.
