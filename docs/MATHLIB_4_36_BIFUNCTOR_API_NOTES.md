@@ -171,7 +171,7 @@ Six additional candidate owners containing the free-abelian-group migration pass
 - `StacksFrontier/EgaSgaIndex/SGA4/ExposeI.lean`
 - `StacksFrontier/Topology/Sheaves/Cohomology/Cech/ChainHomotopy.lean`
 
-Along with the checks listed above and the separately documented `IntegralComplexFlatness.lean` check, the candidate now has 39 distinct successful direct `lake env lean FILE.lean` checks. Each used existing import artifacts; they do not establish that Lake can build missing dependencies or that the full Stacks package compiles.
+Along with the checks listed above and the separately documented `IntegralComplexFlatness.lean` check, the candidate now has 40 distinct successful direct `lake env lean FILE.lean` checks. Each used existing import artifacts; they do not establish that Lake can build missing dependencies or that the full Stacks package compiles.
 
 ## Degree-zero single-complex carrier normalization
 
@@ -242,3 +242,40 @@ The modified `DerivedIndexing/Basic.lean` passed both a direct file check and it
 target build. The downstream `SectionsEpi.lean` and the `AdequateFunctors/Kernels.lean` prerequisite
 also passed direct file checks and focused target builds. The direct checks used existing import
 artifacts; the Lake builds compiled only their named owner targets.
+
+## Discrete exact-colimit instance search
+
+In `StacksFrontier.AlgebraicGeometry.Adequate.AdequateFunctors.Colimits`, a direct
+`lake env lean` check passed, but the focused Lake target timed out while synthesizing
+`HasColimitsOfShape (Discrete ι)` for the underlying additive presheaf category. The failure
+occurred in `HasExactColimitsOfShape.domain_of_functor`, whose pinned Mathlib declaration
+requires colimits of shape `J` in both the source and target categories:
+
+- [Pinned `domain_of_functor` declaration](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/HasExactLimitsOfShape.lean#L67-L75)
+- [Pinned functor-category colimit instance](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/FunctorCategory/Basic.lean#L171-L176)
+- [Pinned function-form coproduct abbreviation](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/Shapes/Products.lean#L485-L490)
+
+Before transporting exactness, provide the coproducts of the underlying additive presheaf category
+explicitly:
+
+```lean
+let _ : HasCoproducts.{max u v w}
+    (((CommAlgCat.{max u v} A)ᵒᵖ)ᵒᵖ ⥤ AddCommGrpCat.{max u v w}) :=
+  fun _ => functorCategoryHasColimitsOfShape
+```
+
+This uses Mathlib's function-form `HasCoproducts` and its functor-category colimit construction.
+The same instance shape already appears in the sibling Stacks owner
+`DomainCokernelToExtension`. No heartbeat limit was raised.
+
+### Focused validation
+
+After adding the explicit instance, the exact target passed:
+
+```bash
+lake build StacksFrontier.AlgebraicGeometry.Adequate.AdequateFunctors.Colimits
+```
+
+The check compiled this owner target; the rest of the Lake dependency graph came from existing
+artifacts. This case also shows why the earlier direct `lake env lean` pass alone was not enough
+to validate the target's Lake setup.
