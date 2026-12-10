@@ -171,7 +171,7 @@ Six additional candidate owners containing the free-abelian-group migration pass
 - `StacksFrontier/EgaSgaIndex/SGA4/ExposeI.lean`
 - `StacksFrontier/Topology/Sheaves/Cohomology/Cech/ChainHomotopy.lean`
 
-Along with the checks listed above and the separately documented `IntegralComplexFlatness.lean` check, the candidate now has 36 distinct successful direct `lake env lean FILE.lean` checks. Each used existing import artifacts; they do not establish that Lake can build missing dependencies or that the full Stacks package compiles.
+Along with the checks listed above and the separately documented `IntegralComplexFlatness.lean` check, the candidate now has 39 distinct successful direct `lake env lean FILE.lean` checks. Each used existing import artifacts; they do not establish that Lake can build missing dependencies or that the full Stacks package compiles.
 
 ## Degree-zero single-complex carrier normalization
 
@@ -239,6 +239,6 @@ explicit at the field boundary.
 ### Focused validation
 
 The modified `DerivedIndexing/Basic.lean` passed both a direct file check and its focused Lake
-target build. The downstream `SectionsEpi.lean` also passed a direct file check and focused target
-build. The direct checks used existing import artifacts; the Lake builds compiled only their named
-owner targets.
+target build. The downstream `SectionsEpi.lean` and the `AdequateFunctors/Kernels.lean` prerequisite
+also passed direct file checks and focused target builds. The direct checks used existing import
+artifacts; the Lake builds compiled only their named owner targets.
