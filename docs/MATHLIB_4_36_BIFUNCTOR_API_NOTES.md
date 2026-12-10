@@ -162,14 +162,16 @@ The pinned Mathlib API uses `FreeAbelianGroup` and its namespace for free abelia
 
 Direct single-file Lean checks passed for the adapted `StacksCore/Algebra/FreeAbelianGroup/Finsupp.lean` and `StacksFrontier/Algebra/Category/Grp/TotalComplex.lean`. Related direct checks also passed for `StacksCore/Algebra/Homology/HomotopyCategory/DegreewiseSplit.lean`, `ShiftSequence.lean`, and `StacksCore/CategoryTheory/Abelian/DeltaFunctor/Effaceable.lean`. These checks used already-present import artifacts and did not ask Lake to build dependencies.
 
-Four additional candidate owners containing the free-abelian-group migration passed direct single-file checks:
+Six additional candidate owners containing the free-abelian-group migration passed direct single-file checks:
 
 - `StacksFrontier/GroupTheory/CharacterTwistedFreeAbelianGroup.lean`
 - `StacksFrontier/KTheory/Grothendieck/Defs.lean`
+- `StacksFrontier/KTheory/Grothendieck/PID.lean`
 - `StacksFrontier/KTheory/SerreQuotient.lean`
+- `StacksFrontier/EgaSgaIndex/SGA4/ExposeI.lean`
 - `StacksFrontier/Topology/Sheaves/Cohomology/Cech/ChainHomotopy.lean`
 
-Along with the checks listed above and the separately documented `IntegralComplexFlatness.lean` check, the candidate now has 34 distinct successful direct `lake env lean FILE.lean` checks. Each used existing import artifacts; they do not establish that Lake can build missing dependencies or that the full Stacks package compiles.
+Along with the checks listed above and the separately documented `IntegralComplexFlatness.lean` check, the candidate now has 36 distinct successful direct `lake env lean FILE.lean` checks. Each used existing import artifacts; they do not establish that Lake can build missing dependencies or that the full Stacks package compiles.
 
 ## Degree-zero single-complex carrier normalization
 
