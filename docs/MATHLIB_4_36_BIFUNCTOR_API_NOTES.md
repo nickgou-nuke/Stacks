@@ -182,7 +182,7 @@ Four additional direct file checks passed with the candidate's existing import a
 - `StacksFrontier/AlgebraicGeometry/Adequate/HigherExtsBase/Coreflection.lean`
 - `StacksFrontier/AlgebraicGeometry/Adequate/AdequateModules/Regular/Ideal.lean`
 
-Their four named Lake targets also passed individually. Together with the nine focused target successes listed earlier, this gives 13 named owner-target successes. These checks do not cover the full package or establish a complete API-error count.
+Their four named Lake targets also passed individually. Four further owner targets on the `AdequatorVanishing` dependency chain passed individually: `StacksFrontier.Algebra.Module.Adequate.Splitting` (`[8214/8215]`, 117s), `StacksFrontier.AlgebraicGeometry.Adequate.AdequateFunctors.Extensions` (`[8230/8231]`, 82s), `StacksFrontier.Algebra.Module.Adequate.Splitting06V7Large` (`[8232/8233]`, 98s), and `StacksFrontier.Algebra.Module.Adequate.SplittingRepresentabilityDomain` (`[8236/8237]`, 96s). This brings the number of named owner-target successes recorded here to 17. These checks do not cover the full package or establish a complete API-error count.
 
 The in-progress `AffineSectionsAcyclicUnconditional.lean` port changes the old `FreeAddCommGroup` carrier to Mathlib 4.36's `FreeAbelianGroup` API, consistent with the pinned [Mathlib construction source](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/FreeAbelianGroup/Basic.lean). That target is still unverified: its direct dependency `AdequatorVanishing.olean` is absent, and no broad dependency build was run. The API edit is recorded as a candidate migration, not as a successful target check.
 
