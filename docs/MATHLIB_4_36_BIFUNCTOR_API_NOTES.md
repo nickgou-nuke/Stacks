@@ -135,3 +135,29 @@ lake build StacksFrontier.AlgebraicGeometry.Adequate.AdequateFunctors.DomainCoke
 ```
 
 This is owner-level evidence only. It does not certify the stable consumer or the complete Stacks corpus.
+
+
+## Cokernel map square orientation
+
+In the pinned source, `cokernel.map` takes the square equation in the orientation
+
+```lean
+f ≫ q = p ≫ f'
+```
+
+for vertical maps `f, f'` and horizontal maps `p, q`:
+
+- [Pinned Mathlib Kernels.lean](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/Shapes/Kernels.lean#L820-L825)
+
+Thus a square hypothesis already stated as `α ≫ T.f = f ≫ β` is passed directly to `cokernel.map α β f T.f`. Passing its symmetry asks Lean for the opposite equation. This orientation is distinct from other fields of a `ShortComplex`; check each field's declared equation instead of mechanically reusing `w` or `w.symm`.
+
+The adapted `StacksCore/Algebra/Homology/ShortComplex/SnakeLemma.lean` was checked directly with Lean and passed.
+
+## Free abelian group namespace
+
+The pinned Mathlib API uses `FreeAbelianGroup` and its namespace for free abelian groups; the candidate's older `FreeAddCommGroup` references in this owner were migrated to `FreeAbelianGroup`, including `of`, `lift`, and `lift_ext`.
+
+- [Pinned Mathlib FreeAbelianGroup Finsupp source](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/FreeAbelianGroup/Finsupp.lean)
+- [Pinned Mathlib FreeAbelianGroup construction](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/FreeAbelianGroup/Basic.lean)
+
+Direct single-file Lean checks passed for the adapted `StacksCore/Algebra/FreeAbelianGroup/Finsupp.lean` and `StacksFrontier/Algebra/Category/Grp/TotalComplex.lean`. Related direct checks also passed for `StacksCore/Algebra/Homology/HomotopyCategory/DegreewiseSplit.lean`, `ShiftSequence.lean`, and `StacksCore/CategoryTheory/Abelian/DeltaFunctor/Effaceable.lean`. These checks used already-present import artifacts and did not ask Lake to build dependencies.
