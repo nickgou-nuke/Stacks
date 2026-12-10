@@ -137,6 +137,30 @@ lake build StacksFrontier.AlgebraicGeometry.Adequate.AdequateFunctors.DomainCoke
 This is owner-level evidence only. It does not certify the stable consumer or the complete Stacks corpus.
 
 
+
+## Function-form coproduct instance in Cech vanishing
+
+The first focused Lake build of
+`StacksFrontier.CategoryTheory.Sites.Cohomology.Cech.VanishingOnCofinalCoverings`
+failed at its local instance declaration:
+
+```lean
+HasCoproducts.{w} (Cᵒᵖ ⥤ AddCommGrpCat.{max v w}) := ⟨fun _ => inferInstance⟩
+```
+
+Mathlib 4.36 expects `HasCoproducts` as a function assigning colimits to each discrete index type, so the structure literal is invalid. The verified repair is:
+
+```lean
+HasCoproducts.{w} (Cᵒᵖ ⥤ AddCommGrpCat.{max v w}) := fun _ => inferInstance
+```
+
+This is the same API shape already used in the candidate's adequate-functor `Colimits` owner. The pinned source references for the function-form abbreviation and functor-category colimits are linked above in the [exact-colimit instance section](#discrete-exact-colimit-instance-search).
+
+### Focused validation
+
+The initial named Lake target failed after 242 seconds at the invalid constructor syntax. After the one-line repair, the same target compiled successfully at `[4804/4805]` in 191 seconds. The retry compiled this owner only; this is not a full-package result.
+
+
 ## Cokernel map square orientation
 
 In the pinned source, `cokernel.map` takes the square equation in the orientation
