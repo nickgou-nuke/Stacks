@@ -1,6 +1,6 @@
 # Mathlib 4.36 API notes for the Stacks port
 
-This note records focused compatibility findings from the local Stacks candidate on Lean 4.36.0 and Mathlib commit `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. It is a migration note for two bifunctor mapping-cone owners, not a report that the Stacks port or every API error is complete.
+This note records focused compatibility findings from selected owners in the local Stacks candidate on Lean 4.36.0 and Mathlib commit `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. It is not a report that the Stacks port or every API error is complete.
 
 ## Baseline and source
 
@@ -206,7 +206,7 @@ Four additional direct file checks passed with the candidate's existing import a
 - `StacksFrontier/AlgebraicGeometry/Adequate/HigherExtsBase/Coreflection.lean`
 - `StacksFrontier/AlgebraicGeometry/Adequate/AdequateModules/Regular/Ideal.lean`
 
-Their four named Lake targets also passed individually. Ten further owner targets on the `AdequatorVanishing` dependency chain passed individually: `StacksFrontier.Algebra.Module.Adequate.Splitting` (`[8214/8215]`, 117s), `StacksFrontier.AlgebraicGeometry.Adequate.AdequateFunctors.Extensions` (`[8230/8231]`, 82s), `StacksFrontier.Algebra.Module.Adequate.Splitting06V7Large` (`[8232/8233]`, 98s), `StacksFrontier.Algebra.Module.Adequate.SplittingRepresentabilityDomain` (`[8236/8237]`, 96s), `StacksFrontier.Algebra.Module.Adequate.Splitting06V7Domain` (`[8248/8249]`, 128s), `StacksFrontier.CategoryTheory.Sites.Cohomology.Cech.VanishingOnCofinalCoverings` (`[4804/4805]`, 191s after the API repair recorded below), `StacksFrontier.AlgebraicGeometry.Descent.Module.Amitsur` (`[4038/4039]`, 52s), `StacksFrontier.AlgebraicGeometry.Descent.Module.CechConerveTensor` (`[4040/4041]`, 106s), `StacksFrontier.AlgebraicGeometry.Descent.Module.AmitsurAcyclic` (`[4738/4739]`, 79s), and `StacksFrontier.AlgebraicGeometry.Topologies.AssociatedModuleBaseChangeNaturality` (`[8898/8899]`, 235s). This brings the number of named owner-target successes recorded here to 23. These checks do not cover the full package or establish a complete API-error count.
+Their four named Lake targets also passed individually. Ten further owner targets on the `AdequatorVanishing` dependency chain passed individually: `StacksFrontier.Algebra.Module.Adequate.Splitting` (`[8214/8215]`, 117s), `StacksFrontier.AlgebraicGeometry.Adequate.AdequateFunctors.Extensions` (`[8230/8231]`, 82s), `StacksFrontier.Algebra.Module.Adequate.Splitting06V7Large` (`[8232/8233]`, 98s), `StacksFrontier.Algebra.Module.Adequate.SplittingRepresentabilityDomain` (`[8236/8237]`, 96s), `StacksFrontier.Algebra.Module.Adequate.Splitting06V7Domain` (`[8248/8249]`, 128s), `StacksFrontier.CategoryTheory.Sites.Cohomology.Cech.VanishingOnCofinalCoverings` (`[4804/4805]`, 191s after the API repair recorded below), `StacksFrontier.AlgebraicGeometry.Descent.Module.Amitsur` (`[4038/4039]`, 52s), `StacksFrontier.AlgebraicGeometry.Descent.Module.CechConerveTensor` (`[4040/4041]`, 106s), `StacksFrontier.AlgebraicGeometry.Descent.Module.AmitsurAcyclic` (`[4738/4739]`, 79s), and `StacksFrontier.AlgebraicGeometry.Topologies.AssociatedModuleBaseChangeNaturality` (`[8898/8899]`, 235s). This records 23 named owner-target successes at that checkpoint. Four subsequent focused targets are listed in the final section, bringing the currently recorded total to 27. These checks do not cover the full package or establish a complete API-error count.
 
 The in-progress `AffineSectionsAcyclicUnconditional.lean` port changes the old `FreeAddCommGroup` carrier to Mathlib 4.36's `FreeAbelianGroup` API, consistent with the pinned [Mathlib construction source](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/FreeAbelianGroup/Basic.lean). That target is still unverified: its direct dependency `AdequatorVanishing.olean` is absent, and no broad dependency build was run. The API edit is recorded as a candidate migration, not as a successful target check.
 
@@ -317,3 +317,17 @@ lake build StacksFrontier.AlgebraicGeometry.Adequate.AdequateFunctors.Colimits
 The check compiled this owner target; the rest of the Lake dependency graph came from existing
 artifacts. This case also shows why the earlier direct `lake env lean` pass alone was not enough
 to validate the target's Lake setup.
+
+
+## Four subsequent focused owner targets
+
+After the 23-target checkpoint above, these four named Lake targets passed individually:
+
+```bash
+lake build StacksFrontier.Homology.CompositeCollapse
+lake build StacksFrontier.AlgebraicGeometry.Adequate.AdequateFunctors.Descent
+lake build StacksFrontier.CategoryTheory.Sites.GlobalSections.ModuleCohomologyComparisonDef
+lake build StacksFrontier.Topology.Sheaves.Cohomology.ModuleComparison.SectionsOverAnOpen
+```
+
+This brings the recorded count to 27 named owner-target successes. These targets were built individually against the pinned dependencies; existing dependency artifacts were reused. The count is not an exhaustive build or an API-error inventory. The next `AcyclicityAndBoundedBelow` target remains unverified.
