@@ -330,4 +330,30 @@ lake build StacksFrontier.CategoryTheory.Sites.GlobalSections.ModuleCohomologyCo
 lake build StacksFrontier.Topology.Sheaves.Cohomology.ModuleComparison.SectionsOverAnOpen
 ```
 
-This brings the recorded count to 27 named owner-target successes. These targets were built individually against the pinned dependencies; existing dependency artifacts were reused. The count is not an exhaustive build or an API-error inventory. The next `AcyclicityAndBoundedBelow` target remains unverified.
+This brings the recorded count to 27 named owner-target successes. These targets were built individually against the pinned dependencies; existing dependency artifacts were reused. The count is not an exhaustive build or an API-error inventory. `AcyclicityAndBoundedBelow` subsequently passed as a focused owner target; the later checks are recorded below.
+
+
+## `Set.image_congr'` removed the set-equality argument
+
+The Stacks base source calls `Set.image_congr' rfl (fun x => ...)` in `FlatQuotient.lean`. That call matches the older Mathlib API at commit [`6b934b0b2183659763bd0716608b0d4dd9a81cb4`](https://github.com/leanprover-community/mathlib4/blob/6b934b0b2183659763bd0716608b0d4dd9a81cb4/Mathlib/Data/Set/Image.lean#L217-L221), where `image_congr'` takes both `hs : s = t` and a pointwise equality proof.
+
+At the workbench pin [`fc4f59e577feb1a4956671bc04ac18aaaf8cd842`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Set/Image.lean#L218-L220), the theorem has a single set parameter and takes only `h : ∀ x, f x = g x`. The port therefore removes the obsolete `rfl` argument:
+
+```lean
+refine congrArg _ (Set.image_congr' fun x => ?_)
+simp
+```
+
+This is a signature change, not a change to the base-change argument. The first focused Lake build identified the mismatch at `FlatQuotient.lean:179`; after this one-line adaptation, `lake build StacksFrontier.RingTheory.Koszul.FlatQuotient` passed in 116 seconds (`[8376/8377]`, build completed successfully).
+
+## Three further focused owner targets
+
+The following named targets also passed individually after the 27-target checkpoint:
+
+```bash
+lake build StacksFrontier.Topology.Sheaves.Cohomology.ModuleComparison.AcyclicityAndBoundedBelow
+lake build StacksFrontier.Cotangent.CohomologyPresheaf.SiteSectionsComparison
+lake build StacksFrontier.RingTheory.Koszul.FlatQuotient
+```
+
+`AcyclicityAndBoundedBelow` completed in 789 seconds, `SiteSectionsComparison` in 163 seconds, and the repaired `FlatQuotient` in 116 seconds. This brings the recorded total to 30 named owner-target successes. These remain focused checks; they do not establish full Stacks coverage or a complete API-error count.
